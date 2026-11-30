@@ -451,7 +451,8 @@ def bekleyenleri_kontrol_et():
                     df, son_fiyat, hata = _guvenli_fiyat_cek(hisse, gun_sayisi=5)
                     if son_fiyat is None:
                         son_fiyat = giris_fiyat
-                    c.execute('''UPDATE ai_sinyaller SET durum = ?, kapanis_fiyati = ?, kapanis_zamani = ? WHERE id = ?''', (DURUM_ZAMAN_ASIMI, son_fiyat, islem_id))
+                    _kz = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    c.execute('''UPDATE ai_sinyaller SET durum = ?, kapanis_fiyati = ?, kapanis_zamani = ? WHERE id = ?''', (DURUM_ZAMAN_ASIMI, son_fiyat, _kz, islem_id))
                     kapanan += 1
                     continue
                 
@@ -498,9 +499,10 @@ def bekleyenleri_kontrol_et():
                     kapanis_fiyat = float(stop_gunleri['Close'].iloc[0]) if len(stop_gunleri) > 0 else stop
 
                 if yeni_durum:
+                    _kz = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     c.execute('''UPDATE ai_sinyaller
                                  SET durum = ?, kapanis_fiyati = ?, kapanis_zamani = ?
-                                 WHERE id = ?''', (yeni_durum, kapanis_fiyat, islem_id))
+                                 WHERE id = ?''', (yeni_durum, kapanis_fiyat, _kz, islem_id))
                     print(f"POZISYON KAPANDI: {hisse} -> {yeni_durum} (Kapanis: {kapanis_fiyat:.2f})")
                     kapanan += 1
                     

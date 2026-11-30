@@ -11,18 +11,18 @@ from hisseler_kripto import KRIPTO_LISTESI
 
 # ── TELEGRAM GÜVENLİK ANAHTARLARI ──
 # Token'ları asla koda yazmıyoruz, GitHub Secrets üzerinden güvenle çekeceğiz.
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+TELEGRAM_TOKEN = (os.getenv("ANALIZ_TELEGRAM_TOKEN") or os.getenv("TELEGRAM_TOKEN") or "").strip()
+TELEGRAM_CHAT_ID = (os.getenv("ANALIZ_TELEGRAM_CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID") or "").strip()
 
 def telegram_mesaj_gonder(mesaj):
     """Telegram botu üzerinden anlık bildirim atar."""
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+    if not (os.getenv("ANALIZ_TELEGRAM_TOKEN") or TELEGRAM_TOKEN) or not (os.getenv("ANALIZ_TELEGRAM_CHAT_ID") or TELEGRAM_CHAT_ID):
         print("Telegram anahtarları bulunamadı, mesaj gönderilemedi.")
         return
         
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    url = f"https://api.telegram.org/bot{(os.getenv("ANALIZ_TELEGRAM_TOKEN") or TELEGRAM_TOKEN)}/sendMessage"
     payload = {
-        "chat_id": TELEGRAM_CHAT_ID,
+        "chat_id": (os.getenv("ANALIZ_TELEGRAM_CHAT_ID") or TELEGRAM_CHAT_ID),
         "text": mesaj,
         "parse_mode": "Markdown"
     }
